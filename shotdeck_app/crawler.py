@@ -4,6 +4,8 @@ import base64
 import json
 import re
 import textwrap
+from collections import deque
+from dataclasses import dataclass
 from typing import Any
 
 from playwright.sync_api import BrowserContext, Error, Locator, Page, sync_playwright
@@ -29,6 +31,18 @@ from .utils import (
 )
 
 
+@dataclass
+class TitleTarget:
+    title_id: str | None
+    movie_name: str | None
+    release_year: int | None
+    source_title_url: str
+
+    @property
+    def key(self) -> str:
+        return self.title_id or self.source_title_url
+
+
 class ShotdeckCrawler:
     def __init__(self, args, selectors: dict[str, list[str]], archive: ArchiveManager, run_id: str) -> None:
         self.args = args
@@ -36,7 +50,26 @@ class ShotdeckCrawler:
         self.archive = archive
         self.run_id = run_id
         self.capture_context = serialize_capture_context(run_id, args)
-        self.metrics = {"titles_touched": set(), "shots_saved": 0, "shots_skipped_as_duplicate": 0, "errors": 0}
+        self.shots_per_title = args.shots_per_title if args.shots_per_title > 0 else None
+        self.max_titles = args.max_titles if args.max_titles > 0 else None
+        self.title_quota_mode = bool(self.shots_per_title or self.max_titles)
+        if self.title_quota_mode and self.shots_per_title is None:
+            self.shots_per_title = args.limit
+        self.title_queue: deque[TitleTarget] = deque()
+        self.queued_title_keys: set[str] = set()
+        self.completed_title_keys: set[str] = set()
+        self.finished_title_keys: set[str] = set()
+        self.seeded_pending_titles = False
+        self.bootstrap_completed_titles()
+        self.metrics = {
+            "titles_touched": set(),
+            "titles_finished": set(),
+            "titles_completed": set(),
+            "titles_skipped_as_complete": 0,
+            "shots_saved": 0,
+            "shots_skipped_as_duplicate": 0,
+            "errors": 0,
+        }
 
     def crawl(self) -> dict[str, Any]:
         with sync_playwright() as playwright:
@@ -48,7 +81,10 @@ class ShotdeckCrawler:
                 if not page.url or "shotdeck.com" not in page.url:
                     page.goto(self.args.browse_url, wait_until="domcontentloaded")
                 self.wait_for_ready(page)
-                self.process_cards(page, context)
+                if self.title_quota_mode:
+                    self.process_titles(page, context)
+                else:
+                    self.process_cards(page, context, shot_limit=self.args.limit)
             else:
                 browser_type = getattr(playwright, self.args.browser)
                 context = browser_type.launch_persistent_context(
@@ -62,11 +98,17 @@ class ShotdeckCrawler:
                     page.goto(self.args.browse_url, wait_until="domcontentloaded")
                     self.handle_manual_login(page)
                     self.wait_for_ready(page)
-                    self.process_cards(page, context)
+                    if self.title_quota_mode:
+                        self.process_titles(page, context)
+                    else:
+                        self.process_cards(page, context, shot_limit=self.args.limit)
                 finally:
                     context.close()
         return {
             "titles_touched": len(self.metrics["titles_touched"]),
+            "titles_finished": len(self.metrics["titles_finished"]),
+            "titles_completed": len(self.metrics["titles_completed"]),
+            "titles_skipped_as_complete": self.metrics["titles_skipped_as_complete"],
             "shots_saved": self.metrics["shots_saved"],
             "shots_skipped_as_duplicate": self.metrics["shots_skipped_as_duplicate"],
             "errors": self.metrics["errors"],
@@ -103,36 +145,251 @@ class ShotdeckCrawler:
         except Error:
             return
 
-    def process_cards(self, page: Page, context: BrowserContext) -> None:
+    def process_titles(self, discovery_page: Page, context: BrowserContext) -> None:
+        title_page = context.new_page()
+        title_page.set_default_timeout(self.args.timeout_ms)
+        try:
+            while not self.title_goal_reached():
+                self.seed_pending_title_queue()
+                self.fill_title_queue(discovery_page)
+                if not self.title_queue:
+                    break
+                target = self.title_queue.popleft()
+                self.queued_title_keys.discard(target.key)
+                if target.key in self.finished_title_keys or target.key in self.completed_title_keys:
+                    continue
+                if self.title_is_complete(target):
+                    self.completed_title_keys.add(target.key)
+                    self.metrics["titles_skipped_as_complete"] += 1
+                    continue
+                try:
+                    title_page.goto(target.source_title_url, wait_until="domcontentloaded")
+                    self.wait_for_ready(title_page)
+                    self.archive.remember_title_source(
+                        target.title_id,
+                        target.movie_name,
+                        target.release_year,
+                        target.source_title_url,
+                    )
+                    result = self.process_cards(
+                        title_page,
+                        context,
+                        shot_limit=None,
+                        title_target=target,
+                        title_quota=self.shots_per_title,
+                    )
+                except Exception as exc:
+                    self.metrics["errors"] += 1
+                    self.archive.log_error(
+                        {
+                            "run_id": self.run_id,
+                            "title_id": target.title_id,
+                            "source_title_url": target.source_title_url,
+                            "stage": "process_title",
+                            "error": str(exc),
+                            "time": utc_now_iso(),
+                        }
+                    )
+                    if self.args.stop_on_error:
+                        raise
+                    result = {"reached_title_quota": False}
+                self.finished_title_keys.add(target.key)
+                self.metrics["titles_finished"].add(target.key)
+                if result.get("reached_title_quota"):
+                    self.completed_title_keys.add(target.key)
+                    self.metrics["titles_completed"].add(target.key)
+                elif result.get("missing_cards"):
+                    self.archive.log_error(
+                        {
+                            "run_id": self.run_id,
+                            "title_id": target.title_id,
+                            "source_title_url": target.source_title_url,
+                            "stage": "process_title",
+                            "error": "No shot cards found on title page; skipped for this run.",
+                            "time": utc_now_iso(),
+                        }
+                    )
+        finally:
+            title_page.close()
+
+    def title_goal_reached(self) -> bool:
+        return self.max_titles is not None and len(self.completed_title_keys) >= self.max_titles
+
+    def bootstrap_completed_titles(self) -> None:
+        if self.shots_per_title is None:
+            return
+        for payload in self.archive.list_known_titles():
+            if not self.is_movie_title_url(payload.get("source_title_url")):
+                continue
+            if payload.get("shot_count", 0) >= self.shots_per_title:
+                self.completed_title_keys.add(payload["title_key"])
+
+    def is_movie_title_url(self, source_title_url: str | None) -> bool:
+        return "/movie/" in (source_title_url or "")
+
+    def seed_pending_title_queue(self) -> None:
+        if self.seeded_pending_titles or self.shots_per_title is None:
+            return
+        remaining_slots = None if self.max_titles is None else self.max_titles - len(self.completed_title_keys)
+        for payload in sorted(self.archive.list_known_titles(), key=lambda item: item.get("shot_count", 0), reverse=True):
+            if remaining_slots is not None and remaining_slots <= 0:
+                break
+            if not self.is_movie_title_url(payload.get("source_title_url")):
+                continue
+            if not payload.get("source_title_url"):
+                continue
+            if payload.get("shot_count", 0) >= self.shots_per_title:
+                self.completed_title_keys.add(payload["title_key"])
+                continue
+            target = TitleTarget(
+                title_id=payload.get("title_id"),
+                movie_name=payload.get("movie_name"),
+                release_year=payload.get("release_year"),
+                source_title_url=payload["source_title_url"],
+            )
+            if target.key in self.queued_title_keys or target.key in self.finished_title_keys:
+                continue
+            self.title_queue.append(target)
+            self.queued_title_keys.add(target.key)
+            if remaining_slots is not None:
+                remaining_slots -= 1
+        self.seeded_pending_titles = True
+
+    def fill_title_queue(self, discovery_page: Page) -> None:
+        remaining_slots = None if self.max_titles is None else self.max_titles - len(self.completed_title_keys)
+        if remaining_slots is not None and remaining_slots <= 0:
+            return
+        target_queue_size = min(remaining_slots, 10) if remaining_slots is not None else 10
+        if len(self.title_queue) >= target_queue_size:
+            return
+        discovery_page.goto(self.args.browse_url, wait_until="domcontentloaded")
+        self.wait_for_ready(discovery_page)
         processed_keys: set[str] = set()
         current_index = 0
         stagnant_rounds = 0
         last_count = 0
-        while len(processed_keys) < self.args.limit and stagnant_rounds < self.args.max_scroll_rounds:
-            cards = self.find_cards(page)
+        while len(self.title_queue) < target_queue_size and stagnant_rounds < self.args.max_scroll_rounds:
+            cards = self.find_cards(discovery_page)
             card_count = cards.count()
             if card_count == last_count:
                 stagnant_rounds += 1
             else:
                 stagnant_rounds = 0
                 last_count = card_count
-            while current_index < card_count and len(processed_keys) < self.args.limit:
+            while current_index < card_count and len(self.title_queue) < target_queue_size:
+                card = cards.nth(current_index)
+                current_index += 1
+                preview = self.extract_card_preview(card, discovery_page.url)
+                preview_key = preview.get("shot_id") or preview.get("detail_url") or f"discovery-card-{current_index}"
+                if preview_key in processed_keys:
+                    continue
+                processed_keys.add(preview_key)
+                target = self.build_title_target(preview)
+                if target is None:
+                    continue
+                if target.key in self.queued_title_keys or target.key in self.finished_title_keys or target.key in self.completed_title_keys:
+                    continue
+                if self.title_is_complete(target):
+                    self.completed_title_keys.add(target.key)
+                    self.metrics["titles_skipped_as_complete"] += 1
+                    continue
+                self.title_queue.append(target)
+                self.queued_title_keys.add(target.key)
+            if len(self.title_queue) < target_queue_size:
+                discovery_page.mouse.wheel(0, self.args.scroll_px)
+                discovery_page.wait_for_timeout(self.args.scroll_delay_ms)
+
+    def build_title_target(self, preview: dict[str, Any]) -> TitleTarget | None:
+        source_title_url = preview.get("source_title_url")
+        if not self.is_movie_title_url(source_title_url):
+            return None
+        if not source_title_url:
+            return None
+        return TitleTarget(
+            title_id=preview.get("title_id"),
+            movie_name=preview.get("movie_name"),
+            release_year=preview.get("release_year"),
+            source_title_url=source_title_url,
+        )
+
+    def title_is_complete(self, target: TitleTarget) -> bool:
+        if self.shots_per_title is None:
+            return False
+        count = self.archive.get_title_shot_count(target.title_id, target.movie_name, target.release_year)
+        return count >= self.shots_per_title
+
+    def preview_matches_title(self, preview: dict[str, Any], target: TitleTarget) -> bool:
+        preview_title_id = preview.get("title_id")
+        if target.title_id and preview_title_id and preview_title_id != target.title_id:
+            return False
+        preview_movie_name = normalize_space(preview.get("movie_name") or "")
+        target_movie_name = normalize_space(target.movie_name or "")
+        if target_movie_name and preview_movie_name and preview_movie_name != target_movie_name:
+            return False
+        return True
+
+    def process_cards(
+        self,
+        page: Page,
+        context: BrowserContext,
+        shot_limit: int | None = None,
+        title_target: TitleTarget | None = None,
+        title_quota: int | None = None,
+    ) -> dict[str, Any]:
+        processed_keys: set[str] = set()
+        current_index = 0
+        stagnant_rounds = 0
+        last_count = 0
+        current_title_count = 0
+        if title_target is not None:
+            current_title_count = self.archive.get_title_shot_count(
+                title_target.title_id,
+                title_target.movie_name,
+                title_target.release_year,
+            )
+        while stagnant_rounds < self.args.max_scroll_rounds:
+            if shot_limit is not None and len(processed_keys) >= shot_limit:
+                break
+            if title_quota is not None and current_title_count >= title_quota:
+                break
+            cards = self.find_cards(page, raise_on_missing=title_target is None)
+            if cards is None:
+                break
+            card_count = cards.count()
+            if card_count == last_count:
+                stagnant_rounds += 1
+            else:
+                stagnant_rounds = 0
+                last_count = card_count
+            while current_index < card_count:
+                if shot_limit is not None and len(processed_keys) >= shot_limit:
+                    break
+                if title_quota is not None and current_title_count >= title_quota:
+                    break
                 card = cards.nth(current_index)
                 current_index += 1
                 preview: dict[str, Any] = {}
                 try:
                     preview = self.extract_card_preview(card, page.url)
+                    if title_target is not None and not self.preview_matches_title(preview, title_target):
+                        continue
                     preview_key = preview.get("shot_id") or preview.get("detail_url") or f"card-{current_index}"
                     if preview_key in processed_keys:
                         continue
                     processed_keys.add(preview_key)
                     shot_data = self.collect_shot(card, page, context, preview)
-                    folder_name, _, is_duplicate = self.persist_shot(shot_data, context)
+                    folder_name, record, is_duplicate = self.persist_shot(shot_data, context)
                     self.metrics["titles_touched"].add(folder_name)
                     if is_duplicate:
                         self.metrics["shots_skipped_as_duplicate"] += 1
                     else:
                         self.metrics["shots_saved"] += 1
+                    if title_target is not None:
+                        current_title_count = self.archive.get_title_shot_count(
+                            record.get("title_id"),
+                            record.get("movie_name"),
+                            record.get("release_year"),
+                        )
                 except Exception as exc:
                     self.metrics["errors"] += 1
                     self.archive.log_error(
@@ -146,17 +403,33 @@ class ShotdeckCrawler:
                     )
                     if self.args.stop_on_error:
                         raise
+            if (shot_limit is not None and len(processed_keys) >= shot_limit) or (
+                title_quota is not None and current_title_count >= title_quota
+            ):
+                break
             page.mouse.wheel(0, self.args.scroll_px)
             page.wait_for_timeout(self.args.scroll_delay_ms)
+        return {
+            "processed_shots": len(processed_keys),
+            "reached_shot_limit": shot_limit is not None and len(processed_keys) >= shot_limit,
+            "reached_title_quota": title_quota is not None and current_title_count >= title_quota,
+            "title_shot_count": current_title_count,
+            "missing_cards": cards is None if 'cards' in locals() else False,
+        }
 
-    def find_cards(self, page: Page) -> Locator:
-        for selector in self.selectors.get("shot_cards", []):
-            locator = page.locator(selector)
-            try:
-                if locator.count() > 0:
-                    return locator
-            except Error:
-                continue
+    def find_cards(self, page: Page, raise_on_missing: bool = True) -> Locator | None:
+        attempts = max(1, self.args.timeout_ms // 1000)
+        for _ in range(attempts):
+            for selector in self.selectors.get("shot_cards", []):
+                locator = page.locator(selector)
+                try:
+                    if locator.count() > 0:
+                        return locator
+                except Error:
+                    continue
+            page.wait_for_timeout(1000)
+        if not raise_on_missing:
+            return None
         raise RuntimeError("No shot cards matched the configured selectors. Update selectors and retry.")
 
     def extract_card_preview(self, card: Locator, base_url: str) -> dict[str, Any]:
@@ -206,11 +479,13 @@ class ShotdeckCrawler:
             movie_match = re.search(r"/movie/(\d+)", movie_href)
             if movie_match:
                 title_id = f"title_{movie_match.group(1)}"
+        source_title_url = absolute_url(base_url, movie_href)
         return {
             "shot_id": shot_id,
             "title_id": title_id,
             "movie_name": movie_title or infer_movie_name_from_text(lines),
             "release_year": int(outer_attrs["data-titleyear"]) if outer_attrs.get("data-titleyear", "").isdigit() else next((parse_year(line) for line in lines if parse_year(line)), None),
+            "source_title_url": source_title_url,
             "detail_url": detail_url or f"https://shotdeck.com/browse/stills#/shot/{shot_id}",
             "image_url": best_image.get("src") if best_image else None,
             "raw": {"modal_text": snapshot.get("text"), "modal_html_path": None},
@@ -380,6 +655,7 @@ class ShotdeckCrawler:
         year_text = read_text(first_matching_locator(root, self.selectors.get("title_year", [])))
         detail_links = self.extract_links(root)
         detail_url = next((href for href in detail_links if "/shot/" in href or "/shots/" in href), preview.get("detail_url"))
+        source_title_url = next((href for href in detail_links if "/movie/" in href), preview.get("source_title_url"))
         image_info = self.extract_images(root)
         best_image = self.pick_best_image(image_info)
         return {
@@ -391,6 +667,7 @@ class ShotdeckCrawler:
                 parse_year(year_text),
                 next((parse_year(line) for line in lines if parse_year(line)), None),
             ),
+            "source_title_url": absolute_url(base_url, source_title_url),
             "detail_url": absolute_url(base_url, detail_url),
             "image_url": best_non_empty(preview.get("image_url"), best_image.get("src") if best_image else None),
             "fields": field_pairs,

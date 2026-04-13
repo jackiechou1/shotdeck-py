@@ -4,5 +4,11 @@ __pycache__/
 .shotdeck_profile/
 .cf_test_profile/
 .chrome_shotdeck_debug2/
+.tools/
+logs/
 
-shotdeck_archive/
+shotdeck_film_archive/
+shotdeck_archive_smoke/
+shotdeck_archive_test/
+
+docs/

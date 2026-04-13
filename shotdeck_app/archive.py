@@ -51,6 +51,8 @@ class ArchiveManager:
         self.detail_index: dict[str, ExistingRecord] = {}
         self.sha_index: dict[str, ExistingRecord] = {}
         self.next_sequence_by_folder: dict[str, int] = {}
+        self.title_shot_counts: dict[str, int] = {}
+        self.folder_name_by_title_key: dict[str, str] = {}
         self.ensure_base_layout()
         self.load_existing_records()
 
@@ -71,6 +73,8 @@ class ArchiveManager:
         self.detail_index.clear()
         self.sha_index.clear()
         self.next_sequence_by_folder.clear()
+        self.title_shot_counts.clear()
+        self.folder_name_by_title_key.clear()
         for metadata_path in self.archive_root.rglob("metadata/*.json"):
             data = load_json(metadata_path, {})
             if not isinstance(data, dict):
@@ -87,6 +91,9 @@ class ArchiveManager:
                 self.next_sequence_by_folder.get(folder_name, 0),
                 sequence_from_path(metadata_path),
             )
+            title_key = self.build_title_key(data.get("title_id"), folder_name)
+            self.title_shot_counts[title_key] = self.title_shot_counts.get(title_key, 0) + 1
+            self.folder_name_by_title_key[title_key] = folder_name
 
     def log_error(self, payload: dict[str, Any]) -> None:
         self.errors_path.parent.mkdir(parents=True, exist_ok=True)
@@ -115,6 +122,78 @@ class ArchiveManager:
         self.next_sequence_by_folder[folder_name] = value
         return value
 
+    def build_title_key(self, title_id: str | None, folder_name: str) -> str:
+        return title_id if title_id and title_id != "unknown" else folder_name
+
+    def resolve_folder_name(self, title_id: str | None, movie_name: str | None, release_year: int | str | None) -> str:
+        fallback_folder = build_folder_name(movie_name or "Unknown Title", release_year, title_id)
+        title_key = self.build_title_key(title_id, fallback_folder)
+        return self.folder_name_by_title_key.get(title_key, fallback_folder)
+
+    def get_title_shot_count(self, title_id: str | None, movie_name: str | None, release_year: int | str | None) -> int:
+        folder_name = self.resolve_folder_name(title_id, movie_name, release_year)
+        title_key = self.build_title_key(title_id, folder_name)
+        return self.title_shot_counts.get(title_key, 0)
+
+    def list_known_titles(self) -> list[dict[str, Any]]:
+        titles: list[dict[str, Any]] = []
+        movie_dirs = sorted(path for path in self.archive_root.iterdir() if path.is_dir() and path.name != "_manifest")
+        for movie_dir in movie_dirs:
+            title_path = movie_dir / "title.json"
+            title_payload = load_json(title_path, {}) if title_path.exists() else {}
+            first_metadata = {}
+            metadata_dir = movie_dir / "metadata"
+            if metadata_dir.exists():
+                first_metadata_path = next(iter(sorted(metadata_dir.glob("*.json"))), None)
+                if first_metadata_path is not None:
+                    first_metadata = load_json(first_metadata_path, {}) or {}
+            title_id = best_non_empty(title_payload.get("title_id"), first_metadata.get("title_id"), "unknown")
+            movie_name = best_non_empty(title_payload.get("movie_name"), first_metadata.get("movie_name"), movie_dir.name)
+            release_year = best_non_empty(title_payload.get("release_year"), first_metadata.get("release_year"))
+            source_title_url = best_non_empty(title_payload.get("source_title_url"), first_metadata.get("source_title_url"))
+            title_key = self.build_title_key(title_id, movie_dir.name)
+            titles.append(
+                {
+                    "title_key": title_key,
+                    "title_id": title_id,
+                    "movie_name": movie_name,
+                    "release_year": release_year,
+                    "source_title_url": source_title_url,
+                    "folder_name": movie_dir.name,
+                    "shot_count": self.title_shot_counts.get(title_key, 0),
+                }
+            )
+        return titles
+
+    def remember_title_source(
+        self,
+        title_id: str | None,
+        movie_name: str | None,
+        release_year: int | str | None,
+        source_title_url: str | None,
+    ) -> None:
+        if not source_title_url:
+            return
+        folder_name = self.resolve_folder_name(title_id, movie_name, release_year)
+        title_key = self.build_title_key(title_id, folder_name)
+        self.folder_name_by_title_key[title_key] = folder_name
+        title_path = self.archive_root / folder_name / "title.json"
+        existing = load_json(title_path, {}) or {}
+        title_payload = {
+            "title_id": best_non_empty(existing.get("title_id"), title_id, "unknown"),
+            "movie_name": best_non_empty(existing.get("movie_name"), movie_name, folder_name),
+            "release_year": best_non_empty(existing.get("release_year"), release_year),
+            "media_type": existing.get("media_type", "Unknown"),
+            "folder_name": folder_name,
+            "source_title_url": best_non_empty(existing.get("source_title_url"), source_title_url),
+            "first_seen_run_id": existing.get("first_seen_run_id"),
+            "last_seen_run_id": existing.get("last_seen_run_id"),
+            "shot_count": existing.get("shot_count", self.title_shot_counts.get(title_key, 0)),
+            "created_at": existing.get("created_at", utc_now_iso()),
+            "updated_at": utc_now_iso(),
+        }
+        write_json(title_path, title_payload)
+
     def index_record(self, record: ExistingRecord) -> None:
         if record.data.get("shot_id"):
             self.shot_index[record.data["shot_id"]] = record
@@ -122,6 +201,9 @@ class ArchiveManager:
             self.detail_index[record.data["detail_url"]] = record
         if record.data.get("file_sha256"):
             self.sha_index[record.data["file_sha256"]] = record
+        folder_name = record.folder_name
+        title_key = self.build_title_key(record.data.get("title_id"), folder_name)
+        self.folder_name_by_title_key[title_key] = folder_name
 
     def measure_image(self, image_path: Path) -> tuple[int | None, int | None]:
         if Image is None:
@@ -137,6 +219,7 @@ class ArchiveManager:
         merged["title_id"] = best_non_empty(existing.get("title_id"), partial.get("title_id"), "unknown")
         merged["movie_name"] = best_non_empty(existing.get("movie_name"), partial.get("movie_name"), "Unknown Title")
         merged["release_year"] = best_non_empty(existing.get("release_year"), partial.get("release_year"))
+        merged["source_title_url"] = best_non_empty(existing.get("source_title_url"), partial.get("source_title_url"))
         merged["detail_url"] = best_non_empty(existing.get("detail_url"), partial.get("detail_url"))
         merged["image_url"] = best_non_empty(existing.get("image_url"), partial.get("image_url"))
         old_raw = existing.get("raw", {}).get("modal_text")
@@ -182,6 +265,8 @@ class ArchiveManager:
         metadata_dir = movie_dir / "metadata"
         images_dir.mkdir(parents=True, exist_ok=True)
         metadata_dir.mkdir(parents=True, exist_ok=True)
+        title_key = self.build_title_key(partial.get("title_id"), folder_name)
+        self.folder_name_by_title_key[title_key] = folder_name
 
         shot_id = partial.get("shot_id") or slug_for_unknown(partial.get("detail_url"), partial.get("raw", {}).get("modal_text"))
         sequence = self.next_sequence(folder_name)
@@ -212,6 +297,7 @@ class ArchiveManager:
             "title_id": partial.get("title_id") or "unknown",
             "movie_name": partial.get("movie_name") or "Unknown Title",
             "release_year": partial.get("release_year"),
+            "source_title_url": partial.get("source_title_url"),
             "sequence_in_title": sequence,
             "detail_url": partial.get("detail_url"),
             "image_url": partial.get("image_url"),
@@ -229,6 +315,7 @@ class ArchiveManager:
         }
         write_json(metadata_path, record)
         stored = ExistingRecord(metadata_path=metadata_path, data=record)
+        self.title_shot_counts[title_key] = self.title_shot_counts.get(title_key, 0) + 1
         self.index_record(stored)
         return folder_name, record, False
 
@@ -309,7 +396,7 @@ class ArchiveManager:
                 "release_year": best_non_empty(existing.get("release_year"), first.get("release_year")),
                 "media_type": existing.get("media_type", "Unknown"),
                 "folder_name": movie_dir.name,
-                "source_title_url": existing.get("source_title_url"),
+                "source_title_url": best_non_empty(existing.get("source_title_url"), first.get("source_title_url")),
                 "first_seen_run_id": best_non_empty(existing.get("first_seen_run_id"), (shot_payloads[0].get("capture_history") or [{}])[0].get("run_id")),
                 "last_seen_run_id": best_non_empty((shot_payloads[-1].get("capture_history") or [{}])[-1].get("run_id"), existing.get("last_seen_run_id")),
                 "shot_count": len(shot_payloads),
