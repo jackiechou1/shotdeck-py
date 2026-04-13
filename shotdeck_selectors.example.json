@@ -1,0 +1,32 @@
+﻿{
+  "selectors": {
+    "browse_ready": ["body"],
+    "shot_cards": [
+      "[data-shot-id]",
+      "a[href*='/shot/']",
+      "a[href*='/shots/']",
+      ".shot-card",
+      ".grid-item"
+    ],
+    "card_click_target": ["img", "a"],
+    "modal_root": [
+      "[role='dialog']",
+      ".ReactModal__Content",
+      ".modal-content"
+    ],
+    "modal_close": [
+      "button[aria-label='Close']",
+      ".modal-close"
+    ],
+    "field_rows": [
+      "dl > div",
+      "[class*='metadata'] [class*='row']",
+      "[class*='meta'] [class*='row']",
+      "li"
+    ],
+    "field_label": ["dt", "[class*='label']", "strong"],
+    "field_value": ["dd", "[class*='value']", "a", "span"],
+    "title_name": ["h1", "h2", "[class*='title']"],
+    "title_year": ["time", "[class*='year']"]
+  }
+}

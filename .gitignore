@@ -1,0 +1,8 @@
+__pycache__/
+*.py[cod]
+
+.shotdeck_profile/
+.cf_test_profile/
+.chrome_shotdeck_debug2/
+
+shotdeck_archive/

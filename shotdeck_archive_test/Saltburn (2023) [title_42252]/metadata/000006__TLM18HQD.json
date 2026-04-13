@@ -1,0 +1,113 @@
+{
+  "shot_id": "TLM18HQD",
+  "title_id": "title_42252",
+  "movie_name": "Saltburn",
+  "release_year": 2023,
+  "sequence_in_title": 6,
+  "detail_url": "https://shotdeck.com/browse/stills#/shot/TLM18HQD",
+  "image_url": "https://shotdeck.com/assets/images/stills/TLM18HQD.jpg",
+  "local_image_path": "images/000006__TLM18HQD.jpg",
+  "file_sha256": "cbfa7fdd851c0dfc5b0866835b39f21f9bda9d29d044bbf57435c75e9b2c6d2d",
+  "image_width": 1440,
+  "image_height": 1080,
+  "downloaded_at": "2026-04-10T22:41:02Z",
+  "fields": {
+    "tags": [
+      "brown hair",
+      "handsome man",
+      "brown eyes",
+      "shirtless",
+      "muscular",
+      "tilted head",
+      "soft gaze"
+    ],
+    "genre": [
+      "Comedy",
+      "Drama",
+      "Thriller",
+      "Psychological Horror",
+      "Satire",
+      "Dark Comedy",
+      "Horror"
+    ],
+    "director": [
+      "Emerald Fennell"
+    ],
+    "editor": [
+      "Victoria Boydell"
+    ],
+    "colors": [
+      "Warm",
+      "Saturated",
+      "Yellow",
+      "#181a1d",
+      "#16261d",
+      "#301e17",
+      "#362325",
+      "#603328",
+      "#4f5f64",
+      "#7c553d",
+      "#4f685a",
+      "#999257",
+      "#b5a06f",
+      "#95aea3",
+      "#afc9ba",
+      "#ddc792",
+      "#bfdaca",
+      "#e7d8ad"
+    ],
+    "actors": [
+      "Jacob Elordi"
+    ],
+    "shot_time": [
+      "00:01:07",
+      "Day"
+    ],
+    "time_period": [
+      "2000s"
+    ],
+    "frame_size": [
+      "Close Up"
+    ],
+    "shot_type": [
+      "Clean single"
+    ],
+    "composition": [
+      "Center"
+    ],
+    "lens_size": [
+      "Panavision Primo Classic"
+    ],
+    "lighting": [
+      "Hard light",
+      "Top light",
+      "Side light",
+      "Edge light"
+    ],
+    "lighting_type": [
+      "Daylight",
+      "Sunny"
+    ],
+    "interior_exterior": [
+      "Exterior"
+    ],
+    "number_of_people": [],
+    "gender": [],
+    "age": [],
+    "ethnicity": []
+  },
+  "capture_history": [
+    {
+      "run_id": "20260411_001",
+      "browse_url": "https://shotdeck.com/browse/stills#/movie/42252~Saltburn",
+      "search_term": "",
+      "sort_by": "Movie",
+      "active_filters": {},
+      "seen_at": "2026-04-10T22:40:51Z"
+    }
+  ],
+  "raw": {
+    "modal_text": "<div class='shot_details'>\n\t\t\t\t<div class='gray_line'></div><div class='palette'><a href='/browse/stills#/shade/181a1d~25~1' style='background-color:#181a1d;'>\n\t\t\t\t\t\t\t</a><a href='/browse/stills#/shade/16261d~25~1' style='background-color:#16261d;'>\n\t\t\t\t\t\t\t</a><a href='/browse/stills#/shade/301e17~25~1' style='background-color:#301e17;'>\n\t\t\t\t\t\t\t</a><a href='/browse/stills#/shade/362325~25~1' style='background-color:#362325;'>\n\t\t\t\t\t\t\t</a><a href='/browse/stills#/shade/603328~25~1' style='background-color:#603328;'>\n\t\t\t\t\t\t\t</a><a href='/browse/stills#/shade/4f5f64~25~1' style='background-color:#4f5f64;'>\n\t\t\t\t\t\t\t</a><a href='/browse/stills#/shade/7c553d~25~1' style='background-color:#7c553d;'>\n\t\t\t\t\t\t\t</a><a href='/browse/stills#/shade/4f685a~25~1' style='background-color:#4f685a;'>\n\t\t\t\t\t\t\t</a><a href='/browse/stills#/shade/999257~25~1' style='background-color:#999257;'>\n\t\t\t\t\t\t\t</a><a href='/browse/stills#/shade/b5a06f~25~1' style='background-color:#b5a06f;'>\n\t\t\t\t\t\t\t</a><a href='/browse/stills#/shade/95aea3~25~1' style='background-color:#95aea3;'>\n\t\t\t\t\t\t\t</a><a href='/browse/stills#/shade/afc9ba~25~1' style='background-color:#afc9ba;'>\n\t\t\t\t\t\t\t</a><a href='/browse/stills#/shade/ddc792~25~1' style='background-color:#ddc792;'>\n\t\t\t\t\t\t\t</a><a href='/browse/stills#/shade/bfdaca~25~1' style='background-color:#bfdaca;'>\n\t\t\t\t\t\t\t</a><a href='/browse/stills#/shade/e7d8ad~25~1' style='background-color:#e7d8ad;'>\n\t\t\t\t\t\t\t</a></div>\n\t\t\t\t\n\t\t\t\t<div class='sdl-atd-container'></div>\n\t\t\t\t<div class='gray_line'></div>\n\t\t\t\t<div class='container-fluid'>\n\t\t\t\t\t<div class='row'>\n\t\t\t\t\t\t\t\t\t\t<div class='col-md-12'>\n\t\t\t\t\t\t\t\t\t\t\t<div class='detail-group'>\n\t\t\t\t\t\t\t\t\t\t\t\t<p class='detail-type'>Tags:</p>\n\t\t\t\t\t\t\t\t\t\t\t\t<div class='details'><a target=_top class='plainlink' href='/browse/stills#/s/\"brown+hair\"'>brown hair</a>, <a target=_top class='plainlink' href='/browse/stills#/s/\"handsome+man\"'>handsome man</a>, <a target=_top class='plainlink' href='/browse/stills#/s/\"brown+eyes\"'>brown eyes</a>, <a target=_top class='plainlink' href='/browse/stills#/s/shirtless'>shirtless</a>, <a target=_top class='plainlink' href='/browse/stills#/s/muscular'>muscular</a>, <a target=_top class='plainlink' href='/browse/stills#/s/\"tilted+head\"'>tilted head</a>, <a target=_top class='plainlink' href='/browse/stills#/s/\"soft+gaze\"'>soft gaze</a></div>\n\t\t\t\t\t\t\t\t\t\t\t</div>\n\t\t\t\t\t\t\t\t\t\t</div>\n\t\t\t\t\t\t\t\t\t</div>\n\t\t\t\t\t\t\t\t\t<div class='gray_line'></div>\n\t\t\t\t\t<div class='row'>\n\t\t\t\t\t\t<div class='col-sm-12 col-md-6 col-lg-4'>\n\t\t\t\t\t\t\t<div class='detail-group'>\n\t\t\t\t\t\t\t<p class='detail-type'>Genre:</p>\n\t\t\t\t\t\t\t<div class='details'><a target=_top class='plainlink' href='/browse/stills#/genre/Movie%2FTV+-+Comedy'>Comedy</a>, <a target=_top class='plainlink' href='/browse/stills#/genre/Movie%2FTV+-+Drama'>Drama</a>, <a target=_top class='plainlink' href='/browse/stills#/genre/Movie%2FTV+-+Thriller'>Thriller</a>, <a target=_top class='plainlink' href='/browse/stills#/genre/Movie%2FTV+-+Psychological+Horror'>Psychological Horror</a>, <a target=_top class='plainlink' href='/browse/stills#/genre/Movie%2FTV+-+Satire'>Satire</a>, <a target=_top class='plainlink' href='/browse/stills#/genre/Movie%2FTV+-+Dark+Comedy'>Dark Comedy</a>, <a target=_top class='plainlink' href='/browse/stills#/genre/Movie%2FTV+-+Horror'>Horror</a></div>\n\t\t\t\t\t\t</div><div class='detail-group'>\n\t\t\t\t\t\t\t<p class='detail-type'>Director:</p>\n\t\t\t\t\t\t\t<div class='details'><a target=_top class='plainlink' href='/browse/stills#/director/Emerald+Fennell'>Emerald Fennell</a></div>\n\t\t\t\t\t\t</div><div class='detail-group'>\n\t\t\t\t\t\t\t<p class='detail-type'>Cinematographer:</p>\n\t\t\t\t\t\t\t<div class='details'><a target=_top class='plainlink' href='/browse/stills#/cinematographer/Linus+Sandgren'>Linus Sandgren</a></div>\n\t\t\t\t\t\t</div><div class='detail-group'>\n\t\t\t\t\t\t\t<p class='detail-type'>Production Designer:</p>\n\t\t\t\t\t\t\t<div class='details'><a target=_top class='plainlink' href='/browse/stills#/production_designer/Suzie+Davies'>Suzie Davies</a></div>\n\t\t\t\t\t\t</div><div class='detail-group'>\n\t\t\t\t\t\t\t<p class='detail-type'>Costume Designer:</p>\n\t\t\t\t\t\t\t<div class='details'><a target=_top class='plainlink' href='/browse/stills#/costume_designer/Sophie+Canale'>Sophie Canale</a></div>\n\t\t\t\t\t\t</div><div class='detail-group'>\n\t\t\t\t\t\t\t<p class='detail-type'>Editor:</p>\n\t\t\t\t\t\t\t<div class='details'><a target=_top class='plainlink' href='/browse/stills#/editor/Victoria+Boydell'>Victoria Boydell</a></div>\n\t\t\t\t\t\t</div><div class='detail-group'>\n\t\t\t\t\t\t\t<p class='detail-type'>Colorist:</p>\n\t\t\t\t\t\t\t<div class='details'><a target=_top class='plainlink' href='/browse/stills#/colorist/Matt+Wallach'>Matt Wallach</a></div>\n\t\t\t\t\t\t</div><div class='detail-group'>\n\t\t\t\t\t\t\t<p class='detail-type'>Actors:</p>\n\t\t\t\t\t\t\t<div class='details'><a target=_top class='plainlink' href='/browse/stills#/actors/Jacob+Elordi'>Jacob Elordi</a></div>\n\t\t\t\t\t\t</div><div class='detail-group'>\n\t\t\t\t\t\t\t<p class='detail-type'>Shot Time:</p>\n\t\t\t\t\t\t\t<div class='details'><span>00:01:07</span></div>\n\t\t\t\t\t\t</div><div class='detail-group'>\n\t\t\t\t\t\t\t<p class='detail-type'>Time Period:</p>\n\t\t\t\t\t\t\t<div class='details'><a target=_top class='plainlink' href='/browse/stills#/time_period/2000s'>2000s</a></div>\n\t\t\t\t\t\t</div>\n\t\t\t\t\t\t</div>\n\t\t\t\t\t\t<div class='col-sm-12 col-md-6 col-lg-4'>\n\t\t\t\t\t\t\t<div class='detail-group'>\n\t\t\t\t\t\t\t<p class='detail-type'>Color:</p>\n\t\t\t\t\t\t\t<div class='details'><a target=_top class='plainlink' href='/browse/stills#/color/Warm'>Warm</a>, <a target=_top class='plainlink' href='/browse/stills#/color/Saturated'>Saturated</a>, <a target=_top class='plainlink' href='/browse/stills#/color/Yellow'>Yellow</a></div>\n\t\t\t\t\t\t</div><div class='detail-group'>\n\t\t\t\t\t\t\t<p class='detail-type'>Aspect Ratio:</p>\n\t\t\t\t\t\t\t<div class='details'><a target=_top class='plainlink' href='/browse/stills#/aspect_ratio/1.33'>1.33</a> - <a target=_top class='plainlink' href='/browse/stills#/optical_format/Spherical'>Spherical</a></div>\n\t\t\t\t\t\t</div><div class='detail-group'>\n\t\t\t\t\t\t\t<p class='detail-type'>Format:</p>\n\t\t\t\t\t\t\t<div class='details'><a target=_top class='plainlink' href='/browse/stills#/format/Film+-+35mm'>Film - 35mm</a></div>\n\t\t\t\t\t\t</div><div class='detail-group'>\n\t\t\t\t\t\t\t<p class='detail-type'>Frame Size:</p>\n\t\t\t\t\t\t\t<div class='details'><a target=_top class='plainlink' href='/browse/stills#/frame_size/Close+Up'>Close Up</a></div>\n\t\t\t\t\t\t</div><div class='detail-group'>\n\t\t\t\t\t\t\t<p class='detail-type'>Shot Type:</p>\n\t\t\t\t\t\t\t<div class='details'><a target=_top class='plainlink' href='/browse/stills#/shot_type/Clean+single'>Clean single</a></div>\n\t\t\t\t\t\t</div><div class='detail-group'>\n\t\t\t\t\t\t\t<p class='detail-type'>Lens Size:</p>\n\t\t\t\t\t\t\t<div class='details'><a target=_top class='plainlink' href='/browse/stills#/lens_type/Medium'>Medium</a>, <a target=_top class='plainlink' href='/browse/stills#/lens_type/Long+Lens'>Long Lens</a></div>\n\t\t\t\t\t\t</div><div class='detail-group'>\n\t\t\t\t\t\t\t<p class='detail-type'>Composition:</p>\n\t\t\t\t\t\t\t<div class='details'><a target=_top class='plainlink' href='/browse/stills#/composition/Center'>Center</a></div>\n\t\t\t\t\t\t</div><div class='detail-group'>\n\t\t\t\t\t\t\t<p class='detail-type'>Lighting:</p>\n\t\t\t\t\t\t\t<div class='details'><a target=_top class='plainlink' href='/browse/stills#/lighting/Hard+light'>Hard light</a>, <a target=_top class='plainlink' href='/browse/stills#/lighting/Top+light'>Top light</a>, <a target=_top class='plainlink' href='/browse/stills#/lighting/Side+light'>Side light</a>, <a target=_top class='plainlink' href='/browse/stills#/lighting/Edge+light'>Edge light</a></div>\n\t\t\t\t\t\t</div><div class='detail-group'>\n\t\t\t\t\t\t\t<p class='detail-type'>Lighting Type:</p>\n\t\t\t\t\t\t\t<div class='details'><a target=_top class='plainlink' href='/browse/stills#/lighting_type/Daylight'>Daylight</a>, <a target=_top class='plainlink' href='/browse/stills#/lighting_type/Sunny'>Sunny</a></div>\n\t\t\t\t\t\t</div>\n\t\t\t\t\t\t</div>\n\t\t\t\t\t\t<div class='col-sm-12 col-md-6 col-lg-4'>\n\t\t\t\t\t\t\t<div class='detail-group'>\n\t\t\t\t\t\t\t\t<p class='detail-type'>Time of Day:</p>\n\t\t\t\t\t\t\t\t<div class='details'><a target=_top class='plainlink' href='/browse/stills#/time_of_day/Day'>Day</a></div>\n\t\t\t\t\t\t\t</div><div class='detail-group'>\n\t\t\t\t\t\t\t\t<p class='detail-type'>Interior/Exterior:</p>\n\t\t\t\t\t\t\t\t<div class='details'><a target=_top class='plainlink' href='/browse/stills#/int_ext/Exterior'>Exterior</a></div>\n\t\t\t\t\t\t\t</div><div class='detail-group'>\n\t\t\t\t\t\t\t\t<p class='detail-type'>Location Type:</p>\n\t\t\t\t\t\t\t\t<div class='details'><a target=_top class='plainlink' href='/browse/stills#/location_type/Location'>Location</a></div>\n\t\t\t\t\t\t\t</div><div class='detail-group'>\n\t\t\t\t\t\t\t\t<p class='detail-type'>Set:</p>\n\t\t\t\t\t\t\t\t<div class='details'><a target=_top class='plainlink' href='/browse/stills#/setting/Estate'>Estate</a> > <a target=_top class='plainlink' href='/browse/stills#/setting/Lake'>Lake</a></div>\n\t\t\t\t\t\t\t</div><div class='detail-group'>\n\t\t\t\t\t\t\t\t<p class='detail-type'>Story Location:</p>\n\t\t\t\t\t\t\t\t<div class='details'><span class='full_location'><a target=_top class='plainlink' href='/browse/stills#/location/++Earth'>  Earth</a> > <a target=_top class='plainlink' href='/browse/stills#/location/Europe'>Europe</a> > <a target=_top class='plainlink' href='/browse/stills#/location/United+Kingdom'>United Kingdom</a> > <a target=_top class='plainlink' href='/browse/stills#/location/England'>England</a> > <a target=_top class='plainlink' href='/browse/stills#/location/Saltburn'>Saltburn</a></span>\n\t\t\t\t\t\t\t<span class='short_location'> <a class='show_full' href='javascript:showFullLocation(\"location\");'>...</a> <a target=_top class='plainlink' href='/browse/stills#/location/England'>England</a> > <a target=_top class='plainlink' href='/browse/stills#/location/Saltburn'>Saltburn</a></span></div>\n\t\t\t\t\t\t\t</div><div class='detail-group'>\n\t\t\t\t\t\t\t\t<p class='detail-type'>Filming Location:</p>\n\t\t\t\t\t\t\t\t<div class='details'><span class='full_filming_location'><a target=_top class='plainlink' href='/browse/stills#/filming_location/++Earth'>  Earth</a> > <a target=_top class='plainlink' href='/browse/stills#/filming_location/Europe'>Europe</a> > <a target=_top class='plainlink' href='/browse/stills#/filming_location/United+Kingdom'>United Kingdom</a> > <a target=_top class='plainlink' href='/browse/stills#/filming_location/England'>England</a> > <a target=_top class='plainlink' href='/browse/stills#/filming_location/Northamptonshire'>Northamptonshire</a> > <a target=_top class='plainlink' href='/browse/stills#/filming_location/Drayton+House'>Drayton House</a></span>\n\t\t\t\t\t\t\t<span class='short_filming_location'> <a class='show_full' href='javascript:showFullLocation(\"filming_location\");'>...</a> <a target=_top class='plainlink' href='/browse/stills#/filming_location/Northamptonshire'>Northamptonshire</a> > <a target=_top class='plainlink' href='/browse/stills#/filming_location/Drayton+House'>Drayton House</a></span></div>\n\t\t\t\t\t\t\t</div><div class='detail-group'>\n\t\t\t\t\t\t\t\t<p class='detail-type'>Camera:</p>\n\t\t\t\t\t\t\t\t<div class='details'><a target=_top class='plainlink' href='/browse/stills#/camera/Arriflex+435+Xtreme'>Arriflex 435 Xtreme</a>, <a target=_top class='plainlink' href='/browse/stills#/camera/Panavision+Millennium+%2F+Millenium+XL+%2F+XL2'>Panavision Millennium / Millenium XL / XL2</a></div>\n\t\t\t\t\t\t\t</div><div class='detail-group'>\n\t\t\t\t\t\t\t\t<p class='detail-type'>Lens:</p>\n\t\t\t\t\t\t\t\t<div class='details'><a target=_top class='plainlink' href='/browse/stills#/lens/Panavision+Primo+Classic'>Panavision Primo Classic</a></div>\n\t\t\t\t\t\t\t</div><div class='detail-group'>\n\t\t\t\t\t\t\t\t<p class='detail-type'>Film Stock / Resolution:</p>\n\t\t\t\t\t\t\t\t<div class='details'><a target=_top class='plainlink' href='/browse/stills#/film_stock/5203%2F7203%09Vision+3%0950D'>5203/7203\tVision 3\t50D</a>, <a target=_top class='plainlink' href='/browse/stills#/film_stock/5213%2F7213%09Vision+3%09200T'>5213/7213\tVision 3\t200T</a>, <a target=_top class='plainlink' href='/browse/stills#/film_stock/5219%2F7219++%09Vision+3%09500T'>5219/7219  \tVision 3\t500T</a></div>\n\t\t\t\t\t\t\t</div>\n\t\t\t\t\t\t</div>\n\t\t\t\t\t</div>\n\t\t\t\t\t\n\t\t\t\t</div>\n\t\t\t\t<div class='gray_line'></div>\n\t\t\t</div>\n\t\t\t\n\t\t\t<script language='JavaScript'>\n\t\t\t\t\t$('#shotModal .shot_details .row').masonry({\n\t\t\t\t\t  // options\n\t\t\t\t\t  percentPosition: true,\n\t\t\t\t\t});\n\t\t\t\t\thelpTip('.helptip_hero');\n\t\t\t\t\t$('.helptip_hero').click(function(e){\n\t\t\t\t\t  e.stopPropagation();\n\t\t\t\t\t});\n\t\t\t\t\t$('.palette a').on('click', () => {\n\t\t\t\t\t\t$(window).scrollTop();\n\t\t\t\t\t})\n\t\t\t</script>\n\t\t\t",
+    "modal_html_path": null
+  }
+}
